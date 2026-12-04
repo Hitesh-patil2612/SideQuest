@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rules and privacy</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: full-screen split chooser, then dashboard with counters and job tickets */
+:root{--bg:#F1F2FF;--fg:#11123A;--muted:#575A85;--line:#C9CCF0;--accent:#2B35E0;--on:#FFFFFF;--field:#FFFFFF;--warn:#B8321C;--pop:#FFD43D;--hot:#FF6B4A;--ink:#11123A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0F2B;--fg:#EEEFFF;--muted:#A6A9D6;--line:#33366B;--accent:#8D95FF;--on:#0E0F2B;--field:#191B43;--warn:#FF9A85;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E0F2B;--fg:#EEEFFF;--muted:#A6A9D6;--line:#33366B;--accent:#8D95FF;--on:#0E0F2B;--field:#191B43;--warn:#FF9A85;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 "DM Sans",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(40px,9vw,76px)}h2{font-size:34px;margin:28px 0 14px}h3{font-size:20px}
+p{margin:8px 0;max-width:60ch}.muted{color:var(--muted)}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.brand{font:800 24px "Bricolage Grotesque",sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{background:none;border:2px solid transparent;color:var(--muted);padding:5px 14px;border-radius:99px;font:600 14px "DM Sans",sans-serif;cursor:pointer}
+nav button[aria-current="true"]{background:var(--fg);color:var(--bg)}
+.btn{font:700 14px "DM Sans",sans-serif;padding:9px 18px;border:2px solid var(--accent);background:var(--accent);color:var(--on);border-radius:99px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.row{background:var(--field);border:2px solid var(--line);border-radius:14px;padding:18px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:center}
+.state{font-size:13px;font-weight:700;background:var(--pop);color:var(--ink);padding:2px 10px;border-radius:99px;display:inline-block}
+.meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.price{font:800 22px "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums;border-top:2px dashed var(--line);margin-top:10px;padding-top:8px}
+label{display:block;font-weight:700;margin-top:14px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;background:var(--field);color:var(--fg);border:2px solid var(--line);border-radius:10px}
+input[type=checkbox]{width:auto;margin-right:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.stat{background:var(--accent);color:var(--on);border-radius:14px;padding:12px 14px;font-size:13px}.stat b{display:block;font:800 34px/1.1 "Bricolage Grotesque",sans-serif}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:28px}
+.choice{font:inherit;text-align:left;border:0;border-radius:22px;padding:26px;min-height:240px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;cursor:pointer;color:var(--ink);background:var(--pop);transition:transform .18s}
+.choice+.choice{background:var(--hot)}
+.choice strong{font:800 40px/1 "Bricolage Grotesque",sans-serif}
+.choice:hover{transform:translateY(-6px) rotate(-1deg)}
+@media (prefers-reduced-motion:reduce){.choice{transition:none}.choice:hover{transform:none}}
+.chat{border-top:2px dashed var(--line);padding-top:12px;margin-top:14px}
+.send{display:flex;gap:8px;margin-top:8px}.send input{min-width:0}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}</style></head><body><div class="wrap"><h2>Rules</h2>
+<p>Only non-academic work: written work, EGD drawing and other tasks. Assignments, coursework, lab records, academic drawings, projects for submission and exams are not allowed. The admin reviews every job and can remove access.</p>
+<p>The app handles no payments.</p><h2>Privacy</h2>
+<p>We store your Google account email and the jobs you post or accept. The admin can see all of them. Data is held with Supabase, and Google handles sign-in. To have your account and data deleted, ask the admin.</p>
+<p><a href="index.html">Back</a></p></div></body></html>

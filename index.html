@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>SideQuest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#FAF8F2;--fg:#141414;--muted:#5C5C66;--line:#141414;--accent:#6C2BD9;--accent-soft:rgba(108,43,217,.12);
+  --on:#FFFFFF;--field:#FFFFFF;--warn:#D92D20;--pop:#D8FF3E;--hot:#FF5C8A;--ink:#141414;
+  --ok:#0E9F6E;--ok-bg:#D1FAE5;--warn-bg:#FFE4E6;--shadow:4px 4px 0 #141414;
+}
+:root[data-theme="dark"]{
+  --bg:#09090B;--fg:#F4F4F5;--muted:#A1A1AA;--line:#27272A;--accent:#F59E0B;--accent-soft:rgba(245,158,11,.12);
+  --on:#09090B;--field:#121215;--warn:#F87171;--pop:#F59E0B;--hot:#FB923C;--ink:#09090B;
+  --ok:#4ADE80;--ok-bg:#142E1F;--warn-bg:#2E1618;--shadow:none;color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.025em}
+h1{font-size:clamp(34px,5vw,56px)}h2{font-size:26px;margin:0 0 14px}h3{font-size:19px}
+p{margin:8px 0;max-width:62ch}.muted{color:var(--muted)}
+
+/* App Shell */
+.shell{max-width:1160px;margin:0 auto;min-height:100vh;padding:20px 20px 64px}
+.app-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+.sidebar{position:sticky;top:20px;background:var(--field);border:2px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:16px}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.brand{font:800 30px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;display:inline-flex;align-items:center;gap:10px}
+.brand-sub{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.03em;padding-left:8px;margin-top:4px;line-height:1}
+.brand-badge{background:var(--pop);color:var(--ink);font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;border:1.5px solid var(--line)}
+.user-card{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.user-card strong{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-card span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+
+.side-nav{display:flex;flex-direction:column;gap:5px}
+.side-nav button{text-align:left;background:none;border:2px solid transparent;color:var(--muted);padding:9px 12px;border-radius:12px;font:700 14px "DM Sans",sans-serif;cursor:pointer;transition:all .14s}
+.side-nav button:hover{color:var(--fg);background:var(--bg);border-color:var(--line)}
+.side-nav button[aria-current="true"]{background:var(--accent);color:var(--on);border-color:var(--line);box-shadow:2px 2px 0 var(--line)}
+
+.role-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);padding:4px;border-radius:12px;border:2px solid var(--line)}
+.role-switch button{background:none;border:0;color:var(--muted);padding:6px 4px;border-radius:8px;font:700 12px "DM Sans",sans-serif;cursor:pointer}
+.role-switch button[aria-current="true"]{background:var(--pop);color:var(--ink)}
+
+.side-foot{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:2px dashed var(--line)}
+.content{min-width:0}
+
+/* Auth & Landing Layout */
+.auth-wrap{max-width:940px;margin:0 auto;padding:8px 0 36px;display:flex;flex-direction:column;gap:32px}
+.auth-layout{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.auth-layout .card{width:100%;max-width:440px}
+.steps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.step-card{background:var(--field);border:2px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);transition:transform .15s}
+.step-card:hover{transform:translate(-2px,-2px)}
+.step-card b{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:var(--pop);color:var(--ink);padding:2px 9px;border-radius:99px;border:1.5px solid var(--line);margin-bottom:8px}
+.step-card h3{font-size:18px;margin-bottom:4px}
+.step-card p{font-size:13px;margin:0;color:var(--muted)}
+.reviews-panel{background:var(--field);border:2px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+.review-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+.review-card{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.stars{color:var(--hot);font-size:14px;letter-spacing:1px;font-weight:800}
+.review-form{display:grid;grid-template-columns:1fr 160px;gap:10px;margin-top:16px;padding-top:16px;border-top:2px dashed var(--line)}
+.review-form textarea{grid-column:1 / -1}
+.review-form .actions{grid-column:1 / -1;margin-top:2px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+
+/* Buttons & Badges */
+.btn{font:700 14px "DM Sans",sans-serif;padding:9px 18px;border:2px solid var(--line);background:var(--accent);color:var(--on);border-radius:99px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:2px 2px 0 var(--line);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--line)}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--line)}
+.btn.alt{background:var(--field);color:var(--fg)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.full{width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* Stats & Cards Grid */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:26px}
+.stat{background:var(--field);border:2px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat b{display:block;font:800 32px/1.1 "Bricolage Grotesque",sans-serif;color:var(--accent);margin-bottom:2px}
+.stat span{font-size:13px;font-weight:700;color:var(--muted)}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.row{background:var(--field);border:2px solid var(--line);border-radius:18px;padding:20px;min-width:0;overflow-wrap:anywhere;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between;transition:transform .14s}
+.row:hover{transform:translate(-2px,-2px)}
+.row.expanded{grid-column:1 / -1}
+.row.expanded:hover{transform:none}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;align-items:flex-start}
+.state{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:var(--pop);color:var(--ink);padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);display:inline-block;flex-shrink:0}
+.state[data-state="open"],.state[data-state="delivered"],.state[data-state="closed"]{background:var(--ok-bg);color:var(--ok)}
+.state[data-state="rejected"],.state[data-state="cancelled"]{background:var(--warn-bg);color:var(--warn)}
+.meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:6px}
+.meta a{color:var(--accent);font-weight:700}
+.price{font:800 22px "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums;border-top:2px dashed var(--line);margin-top:14px;padding-top:10px}
+
+/* Forms */
+form.card{background:var(--field);border:2px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow);max-width:740px}
+label{display:block;font-weight:700;margin-top:14px;margin-bottom:6px;font-size:14px}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;font:inherit;padding:10px 13px;background:var(--bg);color:var(--fg);border:2px solid var(--line);border-radius:12px;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+input[type=file]{border-style:dashed;padding:12px;cursor:pointer}
+input[type=checkbox]{width:auto;margin-right:8px;vertical-align:middle}
+.check{display:flex;align-items:flex-start;gap:8px;font-weight:600;margin-top:16px;cursor:pointer}
+.check input{margin-top:4px;flex-shrink:0}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:14px}
+.grid-3>div label{margin-top:0}
+
+/* Role Chooser */
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:24px}
+.choice{font:inherit;text-align:left;border:2px solid var(--line);border-radius:22px;padding:28px;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;cursor:pointer;color:var(--ink);background:var(--pop);box-shadow:var(--shadow);transition:transform .16s}
+.choice+.choice{background:var(--hot);color:#141414}
+.choice strong{font:800 32px/1.05 "Bricolage Grotesque",sans-serif}
+.choice:hover{transform:translate(-3px,-3px)}
+
+.chat{border-top:2px dashed var(--line);padding-top:14px;margin-top:16px}
+.send{display:flex;gap:8px;margin-top:8px}.send input{min-width:0}
+.notice{background:var(--pop);color:var(--ink);padding:8px 14px;border-radius:12px;border:2px solid var(--line);font-weight:800;font-size:14px;display:inline-block;margin-bottom:14px;box-shadow:2px 2px 0 var(--line)}
+.err{background:var(--warn-bg);color:var(--warn);padding:8px 14px;border-radius:12px;border:1.5px solid var(--warn);font-weight:700;font-size:14px;margin-top:12px}
+.section-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.section-head h2{margin:0}
+.site-foot{margin-top:40px;padding-top:16px;border-top:1.5px solid var(--line);text-align:center;font-size:13px;color:var(--muted);font-weight:600}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+
+@media (max-width:820px){
+  .shell{padding:14px 14px 48px}
+  .app-layout{grid-template-columns:1fr;gap:16px}
+  .sidebar{position:static;gap:12px;padding:16px}
+  .side-nav{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .side-nav button{padding:7px 12px;font-size:13px}
+  .side-foot{flex-direction:row;flex-wrap:wrap}
+  .cards-grid,.steps-grid,.review-form,.stats{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .brand{font-size:26px!important}
+  .topbar{margin-bottom:14px}
+  .auth-wrap{gap:22px}
+  .row,.reviews-panel,form.card{padding:16px;border-radius:16px}
+  .choice{min-height:140px;padding:20px}
+  .choice strong{font-size:26px}
+  .send{flex-wrap:wrap}
+  .send input{flex:1 1 180px}
+  .send .btn{width:100%}
+  .section-head select{width:100%!important;min-width:0!important}
+  input,select,textarea{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.choice,.btn,.row,.step-card{transition:none}.choice:hover,.btn:hover,.row:hover,.step-card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="shell" id="root"></div>
+<script>
+const CATS=["Written work","EGD drawing","Other"];
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const hashPass=async s=>{
+  if(window.crypto&&crypto.subtle){
+    const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("od:"+s));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  return "plain:"+btoa(unescape(encodeURIComponent(s)));
+};
+
+let jobs=load("od-jobs",[]);
+let users=load("od-users",[]);
+let reviews=load("od-reviews",[]);
+let session=load("od-session",null);
+let view="auth",role=null,open=null,msg="",authErr="",filter="";
+const TABS={client:[["home","Homebase"],["post","Drop work"],["mine","Given works"],["reviews","Reviews"]],worker:[["home","Homebase"],["pool","Work pool"],["accepted","My queue"],["reviews","Reviews"]],admin:[["queue","Vibe check"],["all","All tasks"],["users","Squad"],["reviews","Reviews"]]};
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const B=(label,act,id,alt)=>`<button class="btn ${alt?'alt':''}" data-act="${act}" data-id="${id??''}">${label}</button>`;
+const isAdmin=()=>Boolean(session&&session.admin);
+
+async function ensureAdmin(){
+  const idx=users.findIndex(u=>u.admin);
+  const pass=await hashPass("hailhitesh");
+  if(idx===-1){
+    users.unshift({id:"hiteshisgreat",pass,admin:true,ok:true});
+    save("od-users",users);
+  }else if(users[idx].id==="admin"){
+    users[idx]={id:"hiteshisgreat",pass,admin:true,ok:true};
+    if(session&&session.id==="admin"){session=null;save("od-session",null)}
+    save("od-users",users);
+  }
+}
+
+function chat(j,side,label){
+  return `<div class="chat"><strong>${label}</strong>${j[side].map(m=>`<p><span class="meta">${esc(m[0])}:</span> ${esc(m[1])}</p>`).join("")||'<p class="muted">No messages yet — say hi 👋</p>'}<form class="send" data-job="${j.id}" data-side="${side}"><input id="m${j.id}${side}" aria-label="Message" placeholder="Type a message..." required><button class="btn sm">Send</button></form></div>`;
+}
+
+function acts(j){
+  if(role==="client"){let a="";if(["in review","open","draft"].includes(j.state))a+=B("Cancel","cancel",j.id,1);if(j.state==="rejected"||j.state==="draft")a+=B("Resend","submit",j.id);return a}
+  if(role==="worker"){if(j.state==="open"&&j.clientId!==session.id)return B("Claim task 🔥","take",j.id);if(j.state==="taken")return B("Drop task","release",j.id,1);return ""}
+  if(j.state==="in review")return B("Approve ✅","approve",j.id)+B("Reject","reject",j.id,1);
+  if(j.state==="delivered")return B("Close task 🎉","close",j.id)+B("Ask revision","revise",j.id,1);
+  if(j.state==="taken")return B("Mark delivered 📦","deliver",j.id)+B("Return to pool","release",j.id,1)+B("Cancel","cancel",j.id,1);
+  if(j.state==="revision requested")return B("Mark delivered 📦","deliver",j.id)+B("Cancel","cancel",j.id,1);
+  if(j.state==="open")return B("Cancel","cancel",j.id,1);return "";
+}
+
+function row(j){
+  const o=open===j.id;let t="";
+  if(o){
+    if(role==="admin")t=chat(j,"c","Chat with client 💬")+(["open","in review","rejected","draft"].includes(j.state)?"":chat(j,"w","Chat with worker 💬"));
+    else if(role==="client")t=chat(j,"c","Chat with admin 💬");
+    else if(j.state!=="open")t=chat(j,"w","Chat with admin 💬");
+  }
+  const filesHtml=(j.files&&j.files.length)?`<div class="actions">${j.files.map(f=>f.url?`<a class="btn alt sm" href="${esc(f.url)}" download="${esc(f.name)}">📎 ${esc(f.name)}</a>`:`<span class="meta">📎 ${esc(f.name)}</span>`).join("")}</div>`:"";
+  const by=isAdmin()&&j.clientId?` · by ${esc(j.clientId)}`:"";
+  return `<article class="row ${o?"expanded":""}"><div><div class="top"><h3>${esc(j.title)}</h3><span class="state" data-state="${esc(j.state)}">${esc(j.state)}</span></div><div class="meta">${esc(j.cat)} · due ${esc(j.due)}${by}</div>${o?`<p style="margin-top:10px">${esc(j.desc)}</p>${filesHtml}`:""}</div><div><div class="price">₹${Number(j.budget).toLocaleString("en-IN")}</div><div class="actions">${B(o?"Hide details":"Details & chat","toggle",j.id,1)}${acts(j)}</div>${t}</div></article>`;
+}
+
+const list=(a,empty)=>a.length?`<div class="cards-grid">${a.map(row).join("")}</div>`:`<p class="row muted">${empty}</p>`;
+
+function reviewsSection(canDelete){
+  const items=reviews.length
+    ?`<div class="review-grid">${reviews.map((r,i)=>`<article class="review-card"><div><div class="top"><strong>${esc(r.name)}</strong><span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span></div><p style="margin-top:8px;font-size:14px">${esc(r.text)}</p></div><div class="top"><span class="meta">${esc(r.date||"")}</span>${canDelete?`<button class="btn alt sm" data-delrev="${i}" type="button">Delete</button>`:""}</div></article>`).join("")}</div>`
+    :`<p class="muted" style="margin-top:10px">No reviews yet — drop the first W or feedback below 👇</p>`;
+  const defaultName=session?esc(session.id):"";
+  return `
+    <section class="reviews-panel">
+      <div class="section-head" style="margin-bottom:6px">
+        <h2 style="font-size:22px">Vibe check & reviews 💬</h2>
+        <span class="meta">${reviews.length} ${reviews.length===1?"review":"reviews"}</span>
+      </div>
+      ${items}
+      <form id="revform" class="review-form">
+        <input id="rname" placeholder="Your name or ID" value="${defaultName}" required>
+        <select id="rrate" aria-label="Rating">
+          <option value="5">5 ★ Fire</option>
+          <option value="4">4 ★ Solid</option>
+          <option value="3">3 ★ Mid</option>
+          <option value="2">2 ★ Meh</option>
+          <option value="1">1 ★ L</option>
+        </select>
+        <textarea id="rtext" rows="2" placeholder="Drop a review or comment..." required></textarea>
+        <div class="actions"><button class="btn sm">Drop comment ✨</button></div>
+      </form>
+    </section>`;
+}
+
+function render(){
+  const root=document.getElementById("root");
+  if(!session){
+    root.innerHTML=`
+      <div class="topbar">
+        <div class="brand-wrap">
+          <span class="brand" style="font-size:34px">SideQuest <span class="brand-badge">BETA</span></span>
+          <span class="brand-sub">by Hitesh Patil</span>
+        </div>
+        <button class="btn alt sm" id="theme" type="button">Theme 🌗</button>
+      </div>
+      <div class="auth-wrap">
+        <div class="auth-layout">
+          <form id="auth" class="card">
+            <h2>Hop in</h2>
+            <p class="muted" style="margin-bottom:16px">Sign in with your admin-issued ID & pass. Zero coursework.</p>
+            <label for="uid">User ID</label>
+            <input id="uid" autocomplete="username" placeholder="Enter your user ID" required>
+            <label for="upass">Password</label>
+            <input id="upass" type="password" minlength="4" autocomplete="current-password" placeholder="Enter password" required>
+            ${authErr?`<p class="err" role="alert">${esc(authErr)}</p>`:""}
+            <div class="actions"><button class="btn full">Let's go →</button></div>
+          </form>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card"><b>01 · Drop</b><h3>Give work 📣</h3><p>Post written work, EGD drawings, or other tasks with files attached.</p></div>
+          <div class="step-card"><b>02 · Check</b><h3>Admin greenlight ✅</h3><p>Tasks get a quick vibe check before going live in the pool.</p></div>
+          <div class="step-card"><b>03 · Ship</b><h3>Track & chat 💬</h3><p>Follow every update and message directly inside the task card.</p></div>
+        </div>
+        ${reviewsSection(false)}
+      </div>
+      <footer class="site-foot">SideQuest · by Hitesh Patil</footer>`;
+    return;
+  }
+
+  const mine=jobs.filter(j=>!j.clientId||j.clientId===session.id);
+  const pool=jobs.filter(j=>j.state==="open"&&j.clientId!==session.id&&(!filter||j.cat===filter));
+  const accepted=jobs.filter(j=>["taken","delivered","revision requested","closed"].includes(j.state)&&(!j.workerId||j.workerId===session.id));
+  const count=(arr,...st)=>arr.filter(j=>st.includes(j.state)).length;
+  const stats=a=>`<div class="stats">${a.map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("")}</div>`;
+  const today=new Date().toISOString().slice(0,10);
+
+  let main="";
+  if(view==="start")main=`<h1>What's the move? ⚡</h1><p class="muted">Written work, EGD drawing, and other tasks. No coursework or academic submissions.</p><div class="choices"><button class="choice" data-pick="client"><strong>I'm posting work 📣</strong><span>Drop a task and track it till it ships.</span></button><button class="choice" data-pick="worker"><strong>I'm doing work 🛠️</strong><span>Browse open tasks and claim one.</span></button></div>`;
+  if(view==="home"&&role==="client")main=`<div class="section-head"><h2>Your homebase 🏠</h2>${B("Drop work ✨","go","post")}</div>${stats([[count(mine,"in review"),"In review"],[count(mine,"open","taken","revision requested"),"In progress"],[count(mine,"delivered","closed"),"Shipped"]])}<h2 style="font-size:20px">Recent drops</h2>`+list(mine.slice(0,4),"Nothing posted yet — drop your first task!");
+  if(view==="home"&&role==="worker")main=`<div class="section-head"><h2>Your work desk 🛠️</h2>${B("Browse pool 🔥","go","pool")}</div>${stats([[count(pool,"open"),"Open to claim"],[count(accepted,"taken","revision requested"),"In progress"],[count(accepted,"delivered","closed"),"Shipped"]])}<h2 style="font-size:20px">Fresh in the pool</h2>`+list(pool.slice(0,4),"Pool is empty right now.");
+  if(view==="post")main=`<div class="section-head"><h2>Drop work 📣</h2></div><form id="post" class="card"><label for="t">Task title</label><input id="t" placeholder="e.g. Isometric assembly drawing or doc formatting" required><div class="grid-3"><div><label for="k">Category</label><select id="k">${CATS.map(c=>`<option>${c}</option>`).join("")}</select></div><div><label for="g">Budget (₹)</label><input id="g" type="number" min="0" placeholder="500" required></div><div><label for="u">Deadline</label><input id="u" type="date" min="${today}" required></div></div><label for="d">Description & details</label><textarea id="d" rows="4" placeholder="Spell out what you need..." required></textarea><label for="att">Attach file in description (optional)</label><input id="att" type="file" multiple><label class="check"><input id="ok" type="checkbox" required><span>No cap — this is not an assignment, exam, lab record, or academic submission.</span></label><div class="actions"><button class="btn">Send for review 🚀</button></div></form>`;
+  if(view==="mine")main=`<div class="section-head"><h2>Given works 📋</h2>${B("Drop work ✨","go","post")}</div>`+list(mine,"You haven't dropped any work yet.");
+  if(view==="pool")main=`<div class="section-head"><h2>Work pool 🔥</h2><select id="f" style="width:auto;min-width:190px"><option value="">All categories</option>${CATS.map(c=>`<option ${c===filter?"selected":""}>${c}</option>`).join("")}</select></div>`+list(pool,"No open tasks right now.");
+  if(view==="accepted")main=`<div class="section-head"><h2>My queue 🛠️</h2></div>`+list(accepted,"Tasks you claim show up here.");
+  if(view==="queue")main=`<div class="section-head"><h2>Vibe check queue 👀</h2></div>`+list(jobs.filter(j=>j.state==="in review"),"Queue is clear ✨");
+  if(view==="all")main=`<div class="section-head"><h2>All tasks 📂</h2></div>`+list(jobs,"No tasks yet.");
+  if(view==="users")main=`<div class="section-head"><h2>Squad 👥</h2></div><form class="send" id="add" style="max-width:560px;margin-bottom:16px"><input id="em" placeholder="New user ID" aria-label="User ID" required><input id="pw" type="password" minlength="4" placeholder="Password" aria-label="Password" required><button class="btn">Add user +</button></form>`+(users.length?`<div class="cards-grid">${users.map((u,i)=>`<div class="row top"><div><strong>${esc(u.id)}</strong><div class="meta">${u.admin?"Admin 👑":(u.ok?"Active":"Blocked")}</div></div>${u.admin?"":B(u.ok?"Remove access":"Restore access","user",i,u.ok)}</div>`).join("")}</div>`:`<p class="row muted">No users yet.</p>`);
+  if(view==="reviews")main=reviewsSection(isAdmin());
+
+  const roleSwitch=isAdmin()?`<div class="role-switch" aria-label="View as">${[["client","Client"],["worker","Worker"],["admin","Admin"]].map(([r,l])=>`<button data-role="${r}" aria-current="${r===role}">${l}</button>`).join("")}</div>`:(role?`<button class="btn alt sm full" data-switch="1">Switch role 🔄</button>`:"");
+  const nav=role?`<nav class="side-nav" aria-label="Sections">${TABS[role].map(([k,l])=>`<button data-view="${k}" aria-current="${k===view}">${l}</button>`).join("")}</nav>`:"";
+
+  root.innerHTML=`
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="brand-row"><div class="brand-wrap"><span class="brand">SideQuest</span><span class="brand-sub">by Hitesh Patil</span></div></div>
+        <div class="user-card"><strong>@${esc(session.id)}</strong><span>${esc(role||(isAdmin()?"Admin":"Pick a role"))}</span></div>
+        ${roleSwitch}
+        ${nav}
+        <div class="side-foot">
+          <button class="btn alt sm" id="theme" type="button">Theme 🌗</button>
+          <button class="btn alt sm" data-logout="1" type="button">Sign out</button>
+        </div>
+      </aside>
+      <main class="content">
+        ${msg?`<p role="status" class="notice">${esc(msg)}</p>`:""}
+        ${main}
+      </main>
+    </div>
+    <footer class="site-foot">SideQuest · by Hitesh Patil</footer>`;
+}
+
+const NEXT={cancel:["cancelled","Task cancelled"],submit:["in review","Sent for review 🚀"],take:["taken","Task claimed 🔥"],deliver:["delivered","Marked as delivered 📦"],release:["open","Task returned to pool"],approve:["open","Approved ✅"],reject:["rejected","Rejected"],close:["closed","Task closed 🎉"],revise:["revision requested","Revision requested"]};
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="theme"){
+    const root=document.documentElement,cur=root.getAttribute("data-theme")==="dark"?"dark":"light";
+    const next=cur==="dark"?"light":"dark";root.setAttribute("data-theme",next);
+    try{localStorage.setItem("od-theme",next)}catch(err){}return;
+  }
+  const d=b.dataset;
+  if(d.delrev!==undefined){reviews.splice(Number(d.delrev),1);save("od-reviews",reviews);msg="Review deleted";render();return}
+  if(d.logout){session=null;role=null;view="auth";open=null;msg="";authErr="";remember("");save("od-session",null);render();return}
+  if(d.pick){role=d.pick;view="home";open=null;msg="";remember(role)}
+  else if(d.switch){role=null;view="start";open=null;msg="";remember("")}
+  else if(d.role){role=d.role;view=TABS[role][0][0];open=null;msg=""}
+  else if(d.view){view=d.view;open=null;msg=""}
+  else if(d.act){const id=Number(d.id);msg="";
+    if(d.act==="go")view=d.id;
+    else if(d.act==="toggle")open=open===id?null:id;
+    else if(d.act==="user"){users[id].ok=!users[id].ok;save("od-users",users)}
+    else{
+      const j=jobs.find(x=>x.id===id);
+      [j.state,msg]=NEXT[d.act];
+      if(d.act==="take")j.workerId=session.id;
+      if(d.act==="release"){j.w=[];j.workerId=null}
+      save("od-jobs",jobs);
+    }}
+  else return;
+  render();
+});
+
+document.addEventListener("change",e=>{if(e.target.id==="f"){filter=e.target.value;render()}});
+
+const readFiles=list=>Promise.all(Array.from(list||[]).map(f=>new Promise(res=>{
+  const r=new FileReader();
+  r.onload=()=>res({name:f.name,url:typeof r.result==="string"&&r.result.length<2000000?r.result:""});
+  r.onerror=()=>res({name:f.name,url:""});
+  r.readAsDataURL(f);
+})));
+
+document.addEventListener("submit",async e=>{
+  e.preventDefault();const f=e.target,v=i=>document.getElementById(i).value.trim();
+  if(f.id==="auth"){
+    await ensureAdmin();
+    const id=v("uid").toLowerCase(),pass=document.getElementById("upass").value;
+    const h=await hashPass(pass);
+    const u=users.find(x=>x.id===id&&x.pass===h);
+    if(!u){authErr="Wrong User ID or password 💀";render();return}
+    if(!u.ok){authErr="Your access was removed by the admin.";render();return}
+    session={id:u.id,admin:Boolean(u.admin)};save("od-session",session);
+    authErr="";
+    if(u.admin){role="admin";view="queue"}
+    else{role=null;view="start";remember("")}
+    render();return;
+  }
+  if(f.id==="revform"){
+    reviews.unshift({name:v("rname"),rating:Number(document.getElementById("rrate").value)||5,text:v("rtext"),date:new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})});
+    save("od-reviews",reviews);msg="Comment dropped ✨";render();return;
+  }
+  if(f.id==="post"){
+    const files=await readFiles(document.getElementById("att").files);
+    jobs.unshift({id:Date.now(),clientId:session.id,workerId:null,title:v("t"),cat:v("k"),desc:v("d"),files,budget:Number(v("g")),due:v("u"),state:"in review",c:[],w:[]});
+    save("od-jobs",jobs);view="mine";msg="Sent for review 🚀";
+  }else if(f.id==="add"){
+    const id=v("em").toLowerCase(),pass=document.getElementById("pw").value;
+    if(users.some(u=>u.id===id)){msg="User ID already exists"}
+    else{users.push({id,pass:await hashPass(pass),admin:false,ok:true});save("od-users",users);msg="User added ✨"}
+  }else{
+    const j=jobs.find(x=>x.id===Number(f.dataset.job)),t=f.querySelector("input").value.trim();
+    if(t)j[f.dataset.side].push([role==="admin"?"Admin":session.id,t]);
+    save("od-jobs",jobs);msg="";
+  }
+  render();
+});
+
+function remember(v){try{localStorage.setItem("od-role",v)}catch(e){}}
+
+async function start(){
+  try{const t=localStorage.getItem("od-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}
+  await ensureAdmin();
+  if(session){
+    const u=users.find(x=>x.id===session.id);
+    if(!u||!u.ok){session=null;save("od-session",null);view="auth"}
+    else if(u.admin){role="admin";view="queue"}
+    else{
+      let r="";try{r=localStorage.getItem("od-role")}catch(e){}
+      if(r==="client"||r==="worker"){role=r;view="home"}else{view="start"}
+    }
+  }
+  render();
+}
+render();start();
+</script>
+</body>
+</html>
