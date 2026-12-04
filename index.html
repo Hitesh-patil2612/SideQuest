@@ -375,8 +375,9 @@ document.addEventListener("change",e=>{if(e.target.id==="f"){filter=e.target.val
 document.addEventListener("submit",async e=>{
   e.preventDefault();const f=e.target,v=i=>document.getElementById(i).value.trim();
   if(f.id==="auth"){
+    const uid=v("uid"),upass=document.getElementById("upass").value;
     busy=true;authErr="";render();
-    const {data,error}=await sb.rpc("sq_login",{p_id:v("uid"),p_pass:document.getElementById("upass").value});
+    const {data,error}=await sb.rpc("sq_login",{p_id:uid,p_pass:upass});
     busy=false;
     if(error){authErr=error.message;render();return}
     token=data.token;save("sq-token",token);
@@ -390,9 +391,10 @@ document.addEventListener("submit",async e=>{
     await sync(true);return;
   }
   if(f.id==="post"){
+    const title=v("t"),cat=v("k"),desc=v("d"),budget=Number(v("g")),due=v("u"),fileList=Array.from(document.getElementById("att").files||[]);
     busy=true;render();
     const uploaded=[];
-    for(const file of Array.from(document.getElementById("att").files||[])){
+    for(const file of fileList){
       const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
       const path=`${session.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}-${safe}`;
       const up=await sb.storage.from("job-attachments").upload(path,file);
@@ -400,7 +402,7 @@ document.addEventListener("submit",async e=>{
       const pub=sb.storage.from("job-attachments").getPublicUrl(path);
       uploaded.push({name:file.name,url:pub.data.publicUrl});
     }
-    const {error}=await sb.rpc("sq_post_job",{p_token:token,p_title:v("t"),p_category:v("k"),p_description:v("d"),p_attachments:uploaded,p_budget:Number(v("g")),p_deadline:v("u")});
+    const {error}=await sb.rpc("sq_post_job",{p_token:token,p_title:title,p_category:cat,p_description:desc,p_attachments:uploaded,p_budget:budget,p_deadline:due});
     busy=false;
     if(error){msg=error.message;render();return}
     view="mine";msg="Sent for review 🚀";await sync(true);return;
